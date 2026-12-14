@@ -1,0 +1,429 @@
+/* Flat colors only. No gradients, no text-shadow, no box-shadow, no filters. */
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 400;
+  font-display: block;
+  src: url("../assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 700;
+  font-display: block;
+  src: url("../assets/fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-weight: 900;
+  font-display: block;
+  src: url("../assets/fonts/schibsted-grotesk-latin-900-normal.woff2") format("woff2");
+}
+
+:root {
+  --blue: #4166F5;
+  --off: #F2EFE9;
+  --gold: #F5B041;
+  --char: #0A0A0A;
+  --line: rgba(242, 239, 233, 0.28);
+  --soft: rgba(242, 239, 233, 0.78);
+  --display: "Schibsted Grotesk", "Arial Black", Helvetica, Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --pad: clamp(18px, 3vw, 48px);
+  --top: calc(var(--pad) + 44px);
+  --cw: 9px; /* cell size, set by the renderer */
+  --ch: 18px;
+  --bg: var(--blue);
+  --accent: var(--gold);
+  --title-size: clamp(44px, 5.6vw, 108px);
+  /* Left edge of the HOME name block. The V2 value, kept as is. */
+  --poster-left: calc(var(--pad) + var(--cw) * 16 + clamp(28px, 4vw, 72px));
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background-color: var(--bg);
+  color: var(--off);
+  font: 400 13px/1.5 var(--mono);
+  transition: background-color 700ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+body:not([data-page="home"]) { --bg: var(--char); --accent: var(--blue); }
+
+a, button { color: inherit; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+#ascii {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  display: block;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* Navigation */
+.topbar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 10;
+  padding: var(--pad);
+}
+#nav { display: flex; gap: clamp(14px, 2.2vw, 34px); }
+#nav a {
+  display: block;
+  padding: 6px 0 4px;
+  border-bottom: 2px solid transparent;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+#nav a:hover { transform: scale(1.03); border-bottom-color: var(--accent); }
+#nav a[aria-current="page"] { border-bottom-color: var(--gold); }
+
+/* Pages */
+#pages { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+.page {
+  position: absolute;
+  inset: 0;
+  padding: var(--pad);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms linear;
+}
+.page.is-active {
+  opacity: 1;
+  pointer-events: none; /* children opt in below */
+  transition: opacity 260ms linear 380ms;
+}
+.page.is-active a, .page.is-active button { pointer-events: auto; }
+
+.display {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+/* Section headings share the navigation row. Cap top of the heading = cap top of the menu text.
+   Menu: 6px link padding + 4.56px to the cap line (JetBrains Mono 12px on an 18px line) = 10.56px.
+   Heading: Schibsted Grotesk Black cap top sits 0.0862em below its line box at line-height 0.86. */
+.page-title, .about-title { margin-top: calc(10.56px - 0.0862em); }
+.page-title { font-size: var(--title-size); color: var(--off); }
+
+/* HOME */
+/* The slot starts two rows below the menu and runs past the bottom edge, so the portrait is
+   lowered and its bottom crops at the viewport. The head can never rise above the slot top. */
+.home-art {
+  position: absolute;
+  right: 0;
+  width: min(60vw, 1200px);
+  top: calc(var(--top) + var(--ch) * 3);
+  bottom: -12vh;
+}
+
+.poster {
+  position: absolute;
+  left: var(--poster-left);
+  top: 50%;
+  transform: translateY(-54%);
+}
+.poster-hi, .poster-name { font-size: clamp(54px, 8.6vw, 200px); line-height: 0.84; }
+.poster-hi { color: var(--off); }
+.poster-name { color: var(--gold); max-width: 9.2em; text-wrap: balance; }
+.poster-roles {
+  margin: clamp(18px, 2.6vh, 32px) 0 0;
+  font-size: clamp(12px, 1.05vw, 17px);
+  letter-spacing: 0.04em;
+}
+.scroll-cue {
+  position: absolute;
+  left: var(--poster-left);
+  bottom: var(--pad);
+  margin: 0;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+}
+
+/* ABOUT */
+.about-col {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2.6vh, 28px);
+  max-width: 540px;
+}
+.about-title { font-size: var(--title-size); color: var(--gold); }
+.bio { margin: 0; font-size: 14px; line-height: 1.65; text-align: justify; text-justify: inter-word; }
+.label {
+  margin: 0 0 10px;
+  font: 700 12px/1 var(--mono);
+  letter-spacing: 0.2em;
+  color: var(--gold);
+}
+.skills, .exp { margin: 0; padding: 0; list-style: none; }
+.skills { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+.skill-group + .skill-group { margin-top: clamp(8px, 1.6vh, 16px); }
+.skill-cat { margin: 0 0 6px; font-size: 11px; color: var(--soft); }
+/* No boxes. Each skill is a logo and a label, tilted in 3D: a fixed idle angle per item for variety,
+   and a pointer driven angle on hover (set by js/skills.js). Depth comes from perspective only. */
+.skill {
+  --rx: 0deg;
+  --ry: -7deg;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 2px;
+  font-size: 12px;
+  transform-style: preserve-3d;
+  transform: perspective(380px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 140ms ease;
+}
+.skill:nth-child(3n + 2) { --ry: 6deg; --rx: 3deg; }
+.skill:nth-child(3n) { --ry: -3deg; --rx: -4deg; }
+.skill:nth-child(5n) { --ry: 9deg; }
+.page.is-active .skill { pointer-events: auto; }
+.skill-logo {
+  display: block;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  transform: translateZ(16px);
+}
+.skill-fallback { color: var(--gold); }
+.skill:nth-child(even) .skill-fallback { color: var(--blue); }
+.skill-name { transform: translateZ(6px); transition: color 120ms ease; }
+.skill:hover .skill-name { color: var(--gold); }
+.exp li { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.exp-head { display: flex; justify-content: space-between; gap: 12px; }
+.exp-period { flex: none; font-size: 12px; color: var(--gold); }
+.exp-title { font-weight: 700; font-size: 13px; }
+.exp-detail { font-size: 12px; color: var(--soft); }
+.about-art {
+  position: absolute;
+  top: var(--top);
+  right: var(--pad);
+  bottom: var(--pad);
+  left: calc(var(--pad) + 540px + 4vw);
+}
+
+/* WORKS */
+.page--works { display: flex; flex-direction: column; }
+.grid {
+  flex: 1;
+  min-height: 0;
+  margin: clamp(12px, 3vh, 36px) 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 1fr;
+  gap: clamp(10px, 1.5vw, 24px);
+}
+.grid li { min-height: 0; min-width: 0; display: flex; }
+.card {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px 14px;
+  border: 1px solid var(--line);
+  text-decoration: none;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+.card:hover { transform: scale(1.03); border-color: var(--blue); }
+.card-art { flex: 1; min-height: 0; }
+.card-title {
+  margin: 4px 0 0;
+  font: 900 clamp(15px, 1.35vw, 22px)/1.1 var(--display);
+  letter-spacing: -0.02em;
+}
+.card-desc {
+  margin: 6px 0 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-cta { font: 700 11px/1 var(--mono); letter-spacing: 0.14em; color: var(--gold); }
+
+/* CREDENTIAL */
+.page--credential { display: flex; flex-direction: column; }
+.credential-split {
+  flex: 1;
+  min-height: 0;
+  margin-top: clamp(12px, 3vh, 36px);
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) 2fr;
+  gap: clamp(18px, 3vw, 48px);
+}
+.credential-left, .credential-right { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.exp-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.page.is-active .exp-scroll { pointer-events: auto; }
+.cert-grid {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(var(--cert-rows, 2), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: clamp(10px, 1.5vw, 24px);
+}
+.cert-grid li { min-height: 0; min-width: 0; display: flex; }
+.cert-card { width: 100%; background: none; font: inherit; text-align: left; cursor: pointer; }
+
+/* Certificate preview modal. Flat surface, no shadow, no blur. */
+.cert-modal { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: var(--pad); }
+.cert-modal[hidden] { display: none; }
+.cert-backdrop { position: absolute; inset: 0; background: rgba(10, 10, 10, 0.92); }
+.cert-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: min(100%, 1100px);
+  max-height: 100%;
+  background: var(--char);
+  border: 1px solid var(--gold);
+}
+.cert-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.cert-title { margin: 0; font: 900 clamp(16px, 1.6vw, 24px)/1.1 var(--display); letter-spacing: -0.02em; }
+.cert-meta { margin: 4px 0 0; font-size: 12px; color: var(--soft); }
+.cert-close, .cert-link {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  text-decoration: none;
+  cursor: pointer;
+}
+.cert-close:hover, .cert-link:hover { color: var(--off); }
+.cert-body { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.cert-img { display: block; max-width: 100%; max-height: calc(100vh - 220px); max-height: calc(100dvh - 220px); object-fit: contain; }
+.cert-missing { margin: 0; padding: 40px 16px; font-size: 12px; color: var(--soft); text-align: center; overflow-wrap: anywhere; }
+.cert-foot { padding: 14px 16px; border-top: 1px solid var(--line); }
+.cert-foot[hidden] { display: none; }
+
+/* CONTACTS */
+.contact-head { max-width: 620px; }
+.subtitle { margin: clamp(10px, 2vh, 20px) 0 0; font-size: 13px; line-height: 1.65; color: var(--soft); }
+.contact-grid {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  top: 54%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(10px, 2vw, 32px);
+  transform: translateY(-50%);
+}
+.contact {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 8px 16px;
+  border: 1px solid transparent;
+  background: none;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+.contact:hover { transform: scale(1.03); border-color: var(--blue); }
+.contact-art { display: block; width: min(100%, calc(var(--cw) * 50)); height: calc(var(--ch) * 25); }
+.contact-label { font: 900 clamp(20px, 2.1vw, 34px)/1 var(--display); letter-spacing: -0.02em; }
+.contact-handle {
+  max-width: 100%;
+  font-size: 12px;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.contact.is-copied .contact-handle { color: var(--gold); font-weight: 700; }
+
+#fatal {
+  position: fixed;
+  inset: auto var(--pad) var(--pad) var(--pad);
+  z-index: 20;
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--char);
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  font-size: 13px;
+}
+
+/* Narrow screens: the viewport stays locked, layouts compress instead of scrolling. */
+@media (max-width: 900px) {
+  :root { --top: calc(var(--pad) + 40px); }
+  :root { --poster-font: clamp(40px, 13vw, 96px); }
+  /* The portrait starts below the name block (three lines plus the roles row) and crops at the bottom. */
+  .home-art { width: 100vw; top: calc(26vh + var(--poster-font) * 2.52 + 56px); bottom: -6vh; }
+  .poster { left: var(--pad); top: 26vh; transform: none; }
+  .poster-hi, .poster-name { font-size: var(--poster-font); }
+  /* The portrait spans the full width here, so the cue would sit on top of it. */
+  .scroll-cue { display: none; }
+  :root { --poster-left: var(--pad); }
+  .about-col { max-width: none; gap: 12px; }
+  .about-title { font-size: clamp(36px, 11vw, 72px); }
+  .bio { font-size: 12px; line-height: 1.5; }
+  .about-art { left: 40%; top: auto; bottom: var(--pad); height: 28vh; right: var(--pad); }
+  .credential-split { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 12px; }
+  .credential-left { max-height: 24vh; }
+  .cert-grid { gap: 8px; }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .card { padding: 8px 10px 10px; }
+  .card-desc { display: none; }
+  .card-cta { font-size: 10px; }
+  .contact-grid { grid-template-columns: repeat(2, 1fr); top: 58%; }
+  .contact-art { height: calc(var(--ch) * 9); width: min(100%, calc(var(--cw) * 20)); }
+  .contact { padding: 8px 4px; gap: 6px; }
+  .contact-handle { font-size: 10px; }
+}
+
+/* Too narrow for a heading and the menu to share one row: the heading drops below the menu. */
+@media (max-width: 640px) {
+  .page { padding-top: var(--top); }
+  .page-title, .about-title { margin-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body, .page, .page.is-active, #nav a, .card, .contact, .skill, .skill-name { transition: none; }
+}
